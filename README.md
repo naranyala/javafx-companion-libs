@@ -2,7 +2,7 @@
 
 A curated space for researching small, focused Java libraries that make JavaFX applications easier to build, ship, and maintain. The strongest opportunities complement JavaFX rather than replace its UI toolkit: solve recurring application-level problems with APIs that are idiomatic, modular, testable, and usable without JavaFX where practical.
 
-> **Current status:** research and planning only. This repository does not yet contain a production library, and the ideas below are hypotheses—not validated demand, implementation commitments, or endorsements of the projects named.
+> **Current status:** early experimental code now exists for lifecycle cleanup and typed preferences under `modules/`. These are unvalidated prototypes, not production libraries; demand, API scope, and alternatives still need review.
 
 ## Start here
 
@@ -15,6 +15,7 @@ A curated space for researching small, focused Java libraries that make JavaFX a
 
 - [Use-case landscape](#use-case-landscape)
 - [Opportunity map](#opportunity-map)
+- [Heavy-lifting library opportunities](#heavy-lifting-library-opportunities)
 - [Reactivity library exploration](#reactivity-library-exploration)
 - [Ideas inspired by other desktop GUI ecosystems](#ideas-inspired-by-other-desktop-gui-ecosystems)
 - [Research priorities](#research-priorities)
@@ -30,8 +31,11 @@ A curated space for researching small, focused Java libraries that make JavaFX a
 
 | Path | What it contains | Status / intended use |
 |---|---|---|
-| `README.md` | Problem domains, library hypotheses, design principles, JDK interoperability guidance, and relationship to the GUI exploration repo | Main research overview; ideas are unvalidated until evidence is recorded |
-| [`TODOS.md`](TODOS.md) | Prioritized tasks, candidate validation work, publishing quality gates, and decision rule | Active roadmap; checkboxes track repository work |
+| `README.md` | Problem domains, library hypotheses, design principles, JDK interoperability guidance, and relationship to the GUI exploration repo | Main research overview; candidate implementations remain experimental |
+| [`TODOS.md`](TODOS.md) | End-to-end plan for research, selection, implementation, release, and maintenance | Master roadmap; checkboxes track evidence and delivery gates |
+| `pom.xml` | Maven reactor for the experimental library modules | Java 17 target; run `mvn test` when Maven is available |
+| `modules/lifecycle/` | Java-only `SubscriptionScope` cleanup utility and tests | Experimental; lifecycle semantics need further review |
+| `modules/preferences/` | Typed facade over JDK `Preferences` and tests | Experimental; storage/error policy and alternatives need review |
 | [`docs/research-brief-template.md`](docs/research-brief-template.md) | Reusable brief for problem evidence, alternatives, API, modules, risks, and decision | Use for each candidate before implementation |
 | [`docs/comparison-rubric.md`](docs/comparison-rubric.md) | Criteria for comparing JDK/JavaFX and third-party solutions | Use to record sources, checked dates, and unknowns; not a blind scorecard |
 | [`docs/experiment-to-library.md`](docs/experiment-to-library.md) | Handoff from a focused learning experiment to reusable-library research | Experiments live in the linked GUI Exploration repository; library research lives here |
@@ -40,7 +44,7 @@ A curated space for researching small, focused Java libraries that make JavaFX a
 
 ## Scope and how to use this repository
 
-This is a **research catalog and decision workspace**, not a JavaFX tutorial, application framework, or collection of implemented modules. Use the landscape and opportunity tables to find candidate problems; treat all ideas as prompts for investigation. A named workflow or project is not evidence by itself that developers need another library.
+This repository is a **research catalog plus early experimental implementations**, not a JavaFX tutorial or application framework. Use the landscape and opportunity tables to find candidate problems; treat all ideas and current modules as hypotheses until validated. A named workflow or project is not evidence by itself that developers need another library.
 
 The intended flow is to collect demand evidence, explore behavior in a small reproducible experiment, compare JavaFX/JDK primitives and existing projects, write down a decision, and implement only a narrow gap that has a measurable benefit and a plausible maintainer. Prefer improving documentation or contributing upstream when that is the simpler solution. See the [workflow](docs/experiment-to-library.md) and [roadmap](TODOS.md) for operational steps.
 
@@ -79,6 +83,35 @@ JavaFX companion libraries can support many kinds of desktop software, not only 
 | **Testing Utilities** | Test fixtures for JavaFX thread, controls, snapshots, and asynchronous UI | CI, regression tests, component libraries | Deterministic headless-friendly tests; clear limits where a display is required |
 | **Logging & Diagnostics UI** | Log viewer, filtering, thread/task diagnostics, crash reports | Support tools, internal operations apps | Adapter-based integration with common logging APIs; avoid coupling to one backend |
 | **Accessibility Helpers** | Keyboard navigation, accessible text audits, contrast checks, focus tools | Public-sector, education, enterprise software | Actionable checks and semantic helper APIs, not just documentation |
+
+## Heavy-lifting library opportunities
+
+JavaFX supplies the UI toolkit; companion libraries can take on the engineering work around the UI. The goal is to handle difficult, repetitive application concerns while leaving developers in control of their Java code and JavaFX views. These are opportunity hypotheses, not commitments to build every item.
+
+| Opportunity | Heavy lifting it could handle | Example | Scope and cautions |
+|---|---|---|---|
+| **Reliable background jobs** | Cancellation, progress, retries, timeouts, concurrency limits, composing work, and delivering results on the JavaFX Application Thread | Import a large file without freezing the UI | Compare `Task`, `Service`, `CompletableFuture`, and existing libraries first. Specify cancellation and executor ownership; avoid a general workflow framework unless demand supports it. |
+| **Preferences and configuration** | Typed settings, validation, defaults, persistence, and eventually schema upgrades | Preserve user settings across application versions | Start with a small backend-neutral or JDK `Preferences` facade. Define malformed-value and storage-failure behavior; keep JavaFX bindings optional. |
+| **Lifecycle and resource management** | Deterministic cleanup of listeners, subscriptions, tasks, and other resources as views close | Avoid stale listeners after repeatedly opening and closing a screen | Define close ordering, idempotence, late registration, errors, and threading. Keep the core independent of JavaFX when possible. |
+| **Large-data pipelines for tables and trees** | Incremental loading, filtering, sorting, paging, grouping, and remote data access | Browse a large record set without loading every row into memory | Benchmark against JavaFX collections and virtualization. Make data-source and cancellation semantics explicit; do not duplicate built-in control behavior without evidence. |
+| **Resilient file workflows** | Background reads/writes, atomic saves, backups, recovery, file watching, and safe replacement | Protect a document from partial writes or application crashes | File-system guarantees vary by OS and provider. Document durability limits and test failure/recovery paths. |
+| **Application update and packaging support** | Version checks, staged downloads, artifact verification, restart handoff, and platform packaging integration | Deliver a verified update to a desktop installation | High security and platform-maintenance burden. Require a threat model, signature strategy, and strong demand before implementation. |
+| **Diagnostics and support bundles** | Collect logs, environment details, sanitized configuration, and crash context | Give users a useful, privacy-conscious bug-report bundle | Privacy must be designed in: explicit consent, redaction, preview, and no secret collection by default. |
+| **Platform integration** | Consistent access to notifications, system tray, clipboard, file associations, and OS-specific fallbacks | Add desktop behavior without scattering platform-specific code | Capability-based APIs should expose unsupported operations and fallbacks honestly; avoid promising identical behavior on every OS. |
+| **Undo/redo and command history** | Reversible operations, grouped changes, history limits, and dirty-state tracking | Support editing in a diagram or document application | Model command ownership, memory retention, and failure/rollback behavior. Keep the core UI-independent if feasible. |
+| **Crash recovery and document autosave** | Checkpoints, recovery journals, safe autosave, and restore workflows | Restore a document after a crash or unexpected shutdown | Define durability guarantees, file locking, corruption handling, and recovery UX; test interrupted writes and disk-full failures. |
+| **Long-running data workflows** | Resumable imports/exports, validation pipelines, checkpoints, and progress reporting | Resume a large data import after interruption | Define idempotency, partial results, error reporting, and cancellation; avoid duplicating job orchestration without a proven gap. |
+| **Offline-first synchronization** | Local change tracking, conflict detection, retry, and reconciliation | Continue editing while disconnected, then sync changes | Broad and domain-dependent; requires a concrete use case, clear consistency model, threat model, and careful conflict semantics. |
+| **Search and indexing** | Incremental indexing, query APIs, cancellation, and update tracking | Search local files or a large application dataset quickly | Compare platform search services and existing indexers; account for stale data, resource usage, and privacy. |
+| **Application observability** | Structured diagnostics for UI freezes, background jobs, startup, and responsiveness | Identify slow startup or blocked UI work in production | Minimize overhead and sensitive data; define opt-in collection, redaction, and export formats. |
+| **Secure local storage** | Access to platform credential stores and protected sensitive settings | Store tokens or credentials without plaintext configuration files | Security-sensitive and OS-specific; use established platform facilities, define threat model and failure behavior, and never invent cryptography. |
+| **Accessibility testing** | Actionable audits for keyboard navigation, focus order, accessible labels, and contrast | Catch inaccessible controls before release | Clearly distinguish automated checks from manual evaluation; avoid claiming that a scan proves conformance. |
+
+### Choosing a first heavy-lifting problem
+
+A useful first library solves one painful, repeated problem; it does not try to become a general desktop application framework. Before implementation, identify who has the problem, how often it occurs, what Java/JavaFX or existing libraries already provide, and what measurable benefit a small library would add. Prefer a narrow API with a Java-only core and optional JavaFX adapters when that split makes sense.
+
+The repository already has early experimental code for lifecycle cleanup and typed preferences in `modules/`. Those modules are starting points for investigation—not proof of demand, validated gaps, or release-ready solutions. The roadmap in [`TODOS.md`](TODOS.md) requires testing and comparison before deciding whether to retain or expand them. Other opportunities—especially updates, secure storage, offline synchronization, file recovery, and platform integration—have significant security, data-integrity, or compatibility costs and should not be pursued without concrete use cases and appropriate review.
 
 ## Reactivity library exploration
 
@@ -211,7 +244,7 @@ A useful workflow is: **identify a recurring friction in an exploration → make
 
 ## Status and roadmap
 
-This repository is currently a research backlog; it does not yet provide implemented companion libraries. The ideas above are hypotheses, not validated gaps or endorsements of the listed projects. The actionable roadmap, staged by priority and with quality gates, is in [TODOS.md](TODOS.md). Research work can use the [brief template](docs/research-brief-template.md), [comparison rubric](docs/comparison-rubric.md), and [experiment-to-library workflow](docs/experiment-to-library.md).
+This repository is a research backlog with initial experimental implementations of lifecycle cleanup and typed preferences. They are not validated gaps or production-ready libraries, and the ideas above remain hypotheses. The actionable roadmap and quality gates are in [TODOS.md](TODOS.md). Research work can use the [brief template](docs/research-brief-template.md), [comparison rubric](docs/comparison-rubric.md), and [experiment-to-library workflow](docs/experiment-to-library.md).
 
 The intended pipeline is: identify recurring friction → validate it with a focused experiment in [`java-javafx-gui-exploration`](https://github.com/naranyala/java-javafx-gui-exploration) → compare existing solutions → document a research brief and go/no-go decision → implement only a bounded, evidenced gap. Keep experiments and learning notes in the exploration repository; keep library research, API decisions, and reusable implementations here.
 
