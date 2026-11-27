@@ -1,6 +1,46 @@
 # JavaFX Companion Libraries: Research & Ideas
 
-A curated space for small, focused Java libraries that make JavaFX applications easier to build, ship, and maintain. The strongest opportunities complement JavaFX rather than replace its UI toolkit: solve recurring application-level problems with APIs that are idiomatic, modular, testable, and usable without JavaFX where practical.
+A curated space for researching small, focused Java libraries that make JavaFX applications easier to build, ship, and maintain. The strongest opportunities complement JavaFX rather than replace its UI toolkit: solve recurring application-level problems with APIs that are idiomatic, modular, testable, and usable without JavaFX where practical.
+
+> **Current status:** research and planning only. This repository does not yet contain a production library, and the ideas below are hypotheses—not validated demand, implementation commitments, or endorsements of the projects named.
+
+## Start here
+
+- **Want the prioritized work plan?** Read [TODOS.md](TODOS.md), including priority levels, cross-cutting quality gates, and the decision rule for starting implementation.
+- **Want to evaluate an idea?** Use the [research brief template](docs/research-brief-template.md) and [existing-solution comparison rubric](docs/comparison-rubric.md).
+- **Have an experiment in mind?** Follow the [experiment-to-library workflow](docs/experiment-to-library.md) and link evidence from [JavaFX GUI Exploration](https://github.com/naranyala/java-javafx-gui-exploration).
+- **Want inspiration?** Browse the [use-case landscape](#use-case-landscape), [opportunity map](#opportunity-map), [reactivity exploration](#reactivity-library-exploration), and [additional ideas](#additional-library-ideas-to-explore).
+
+## Contents
+
+- [Use-case landscape](#use-case-landscape)
+- [Opportunity map](#opportunity-map)
+- [Reactivity library exploration](#reactivity-library-exploration)
+- [Ideas inspired by other desktop GUI ecosystems](#ideas-inspired-by-other-desktop-gui-ecosystems)
+- [Research priorities](#research-priorities)
+- [Additional library ideas](#additional-library-ideas-to-explore)
+- [Good first-project candidates](#good-first-project-candidates)
+- [How companion libraries should work with the Java Standard Library](#how-companion-libraries-should-work-with-the-java-standard-library)
+- [Design principles](#design-principles)
+- [Connection to JavaFX GUI Exploration](#connection-to-java-javafx-gui-exploration)
+- [Status and roadmap](#status-and-roadmap)
+- [Supporting documents](#supporting-documents)
+
+## Repository map
+
+| Path | What it contains | Status / intended use |
+|---|---|---|
+| `README.md` | Problem domains, library hypotheses, design principles, JDK interoperability guidance, and relationship to the GUI exploration repo | Main research overview; ideas are unvalidated until evidence is recorded |
+| [`TODOS.md`](TODOS.md) | Prioritized tasks, candidate validation work, publishing quality gates, and decision rule | Active roadmap; checkboxes track repository work |
+| [`docs/research-brief-template.md`](docs/research-brief-template.md) | Reusable brief for problem evidence, alternatives, API, modules, risks, and decision | Use for each candidate before implementation |
+| [`docs/comparison-rubric.md`](docs/comparison-rubric.md) | Criteria for comparing JDK/JavaFX and third-party solutions | Use to record sources, checked dates, and unknowns; not a blind scorecard |
+| [`docs/experiment-to-library.md`](docs/experiment-to-library.md) | Handoff from a focused learning experiment to reusable-library research | Experiments live in the linked GUI Exploration repository; library research lives here |
+
+## Scope and how to use this repository
+
+This is a **research catalog and decision workspace**, not a JavaFX tutorial, application framework, or collection of implemented modules. Use the landscape and opportunity tables to find candidate problems; treat all ideas as prompts for investigation. A named workflow or project is not evidence by itself that developers need another library.
+
+The intended flow is to collect demand evidence, explore behavior in a small reproducible experiment, compare JavaFX/JDK primitives and existing projects, write down a decision, and implement only a narrow gap that has a measurable benefit and a plausible maintainer. Prefer improving documentation or contributing upstream when that is the simpler solution. See the [workflow](docs/experiment-to-library.md) and [roadmap](TODOS.md) for operational steps.
 
 ## Use-case landscape
 
@@ -152,6 +192,32 @@ Treat the JDK as the foundation, not something to replace. Each library should b
 - Document compatibility against specific JDK and OpenJFX versions.
 - Include runnable examples, tests, migration guidance, and a clear license.
 
-## Next steps
+## Connection to `java-javafx-gui-exploration`
 
-For each candidate, create a short research brief with: user problem, target users, competing projects, evidence of demand, proposed API, compatibility constraints, risks, and a minimal prototype. Select an idea only after confirming a concrete gap and a plausible maintenance plan.
+The [JavaFX GUI Exploration](https://github.com/naranyala/java-javafx-gui-exploration) repository is a natural validation ground for ideas in this research. It provides runnable Maven/Gradle starters, focused experiments, and a JavaFX 21 / JDK 21 baseline; this repository can turn lessons from those experiments into small, reusable companion libraries. The relationship is complementary: exploration is for learning and proving a workflow, while a companion library is for packaging a validated, documented capability for reuse.
+
+| Exploration repository capability or planned work | Related opportunity here | How to validate the opportunity |
+|---|---|---|
+| FXML, controller wiring, and starter conventions | FXML utilities, navigation, lifecycle conventions | Build a focused experiment comparing plain `FXMLLoader` patterns, then extract only repeated, demonstrably awkward code. |
+| Observable property binding and the background `Task` demo | Async task/state toolkit and reactivity adapters | Extend an experiment with cancellation, errors, stale results, and UI-thread delivery; compare against `Task` and existing reactive libraries. |
+| Planned tests and additional JavaFX experiments | Testing utilities and accessibility helpers | Add repeatable tests for thread rules, control behavior, and lifecycle cleanup before proposing a shared test helper. |
+| Experiment structure and practical technical notes | Research briefs, runnable examples, compatibility documentation | Use each experiment to record the problem, alternatives, API sketch, constraints, and measured outcome; link the evidence from any library proposal. |
+| Maven and Gradle starter parity, CI builds | JPMS/build compatibility and adoption checks | Prototype a candidate in both build systems and test supported JDK/OpenJFX combinations before choosing module boundaries. |
+
+A useful workflow is: **identify a recurring friction in an exploration → make a minimal experiment that demonstrates it → compare existing solutions → extract a narrowly scoped library only if the gap remains**. Keep experiments in the exploration repository and library implementation/API decisions here; link between them rather than duplicating tutorial material. Start with bounded candidates already prominent in both contexts—async task composition, lifecycle-safe subscriptions, and JavaFX testing helpers—rather than introducing a broad UI framework.
+
+## Status and roadmap
+
+This repository is currently a research backlog; it does not yet provide implemented companion libraries. The ideas above are hypotheses, not validated gaps or endorsements of the listed projects. The actionable roadmap, staged by priority and with quality gates, is in [TODOS.md](TODOS.md). Research work can use the [brief template](docs/research-brief-template.md), [comparison rubric](docs/comparison-rubric.md), and [experiment-to-library workflow](docs/experiment-to-library.md).
+
+The intended pipeline is: identify recurring friction → validate it with a focused experiment in [`java-javafx-gui-exploration`](https://github.com/naranyala/java-javafx-gui-exploration) → compare existing solutions → document a research brief and go/no-go decision → implement only a bounded, evidenced gap. Keep experiments and learning notes in the exploration repository; keep library research, API decisions, and reusable implementations here.
+
+Before selecting a project, confirm demand, existing alternatives, compatibility constraints, scope, measurable benefit, test strategy, and a realistic maintenance plan. Prefer the closest validated candidates—async task/state composition, lifecycle-safe subscriptions, and JavaFX testing helpers—over broad new frameworks, but treat them as candidates rather than decisions.
+
+## Supporting documents
+
+- [Prioritized TODOs and quality gates](TODOS.md)
+- [Research brief template](docs/research-brief-template.md)
+- [Existing-solution comparison rubric](docs/comparison-rubric.md)
+- [Experiment-to-library workflow](docs/experiment-to-library.md)
+- [JavaFX GUI Exploration](https://github.com/naranyala/java-javafx-gui-exploration) — learning experiments and GUI-specific prototypes
