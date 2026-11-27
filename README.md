@@ -35,6 +35,8 @@ A curated space for researching small, focused Java libraries that make JavaFX a
 | [`docs/research-brief-template.md`](docs/research-brief-template.md) | Reusable brief for problem evidence, alternatives, API, modules, risks, and decision | Use for each candidate before implementation |
 | [`docs/comparison-rubric.md`](docs/comparison-rubric.md) | Criteria for comparing JDK/JavaFX and third-party solutions | Use to record sources, checked dates, and unknowns; not a blind scorecard |
 | [`docs/experiment-to-library.md`](docs/experiment-to-library.md) | Handoff from a focused learning experiment to reusable-library research | Experiments live in the linked GUI Exploration repository; library research lives here |
+| [`docs/gui-exploration-analysis.md`](docs/gui-exploration-analysis.md) | Dated scan of the other repository's current experiments, prototypes, gaps, and evidence limits | Snapshot of revision `f41c896`; rescan when that repository changes materially |
+| [`docs/prototype-validation.md`](docs/prototype-validation.md) | Reproducibility gate and scenario-by-scenario validation plans for async, lifecycle, and preferences prototypes | Use before treating prototype observations as research evidence |
 
 ## Scope and how to use this repository
 
@@ -199,12 +201,13 @@ The [JavaFX GUI Exploration](https://github.com/naranyala/java-javafx-gui-explor
 | Exploration repository capability or planned work | Related opportunity here | How to validate the opportunity |
 |---|---|---|
 | FXML, controller wiring, and starter conventions | FXML utilities, navigation, lifecycle conventions | Build a focused experiment comparing plain `FXMLLoader` patterns, then extract only repeated, demonstrably awkward code. |
-| Observable property binding and the background `Task` demo | Async task/state toolkit and reactivity adapters | Extend an experiment with cancellation, errors, stale results, and UI-thread delivery; compare against `Task` and existing reactive libraries. |
-| Planned tests and additional JavaFX experiments | Testing utilities and accessibility helpers | Add repeatable tests for thread rules, control behavior, and lifecycle cleanup before proposing a shared test helper. |
-| Experiment structure and practical technical notes | Research briefs, runnable examples, compatibility documentation | Use each experiment to record the problem, alternatives, API sketch, constraints, and measured outcome; link the evidence from any library proposal. |
-| Maven and Gradle starter parity, CI builds | JPMS/build compatibility and adoption checks | Prototype a candidate in both build systems and test supported JDK/OpenJFX combinations before choosing module boundaries. |
+| Observable binding and starter `Task` demo; experiment `05-async-task-lifecycle` documents cooperative cancellation, FX-thread handlers, and stale-result generation tokens | Async task/state toolkit and reactivity adapters | Build and test the experiment, then compare `Task`, `Service`, and `CompletableFuture` on specific failure/cancellation/composition cases. The current findings favor existing APIs unless a concrete gap is demonstrated. |
+| Experiment `06-controller-lifecycle` includes a `SubscriptionScope` cleanup prototype | Lifecycle-safe subscriptions and resource ownership | Test close ordering/idempotence, registration after close, failures, thread assumptions, repeated view disposal, and leak behavior before considering extraction. |
+| Experiment `07-typed-preferences` includes typed keys and a JDK `Preferences` facade | Settings and preferences | Test codecs, invalid/malformed values, isolated persistence, failures, and migrations; compare `Preferences`, `Properties`, and existing libraries before proposing a reusable module. |
+| Starter accessibility guidance plus planned JavaFX test setup | Testing utilities and accessibility helpers | Verify the experiment builds; add pure-Java tests first, then evaluate JavaFX-thread/display fixtures and platform-specific accessibility checks. |
+| Maven/Gradle starters and starter-only CI | JPMS/build compatibility and adoption checks | The starters do not establish that experiment prototypes build or that a library is adoptable in both tools. Add experiment CI and test candidate consumption in both build systems when justified. |
 
-A useful workflow is: **identify a recurring friction in an exploration → make a minimal experiment that demonstrates it → compare existing solutions → extract a narrowly scoped library only if the gap remains**. Keep experiments in the exploration repository and library implementation/API decisions here; link between them rather than duplicating tutorial material. Start with bounded candidates already prominent in both contexts—async task composition, lifecycle-safe subscriptions, and JavaFX testing helpers—rather than introducing a broad UI framework.
+A useful workflow is: **identify a recurring friction in an exploration → make a minimal experiment that demonstrates it → compare existing solutions → extract a narrowly scoped library only if the gap remains**. Keep experiments in the exploration repository and library implementation/API decisions here; link between them rather than duplicating tutorial material. The current concrete probes are async task lifecycle, controller cleanup, and typed preferences. Their code is exploratory and not yet build-verified or production-ready; see the [latest repository analysis](docs/gui-exploration-analysis.md) for findings and the [prototype validation plan](docs/prototype-validation.md) for concrete scenarios, evidence requirements, and decision gates.
 
 ## Status and roadmap
 
@@ -220,4 +223,6 @@ Before selecting a project, confirm demand, existing alternatives, compatibility
 - [Research brief template](docs/research-brief-template.md)
 - [Existing-solution comparison rubric](docs/comparison-rubric.md)
 - [Experiment-to-library workflow](docs/experiment-to-library.md)
+- [Latest GUI Exploration repository analysis](docs/gui-exploration-analysis.md)
+- [Prototype validation plan](docs/prototype-validation.md)
 - [JavaFX GUI Exploration](https://github.com/naranyala/java-javafx-gui-exploration) — learning experiments and GUI-specific prototypes

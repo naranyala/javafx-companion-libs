@@ -12,14 +12,14 @@ This repository is a research and planning space, not yet an implemented library
 
 ## P1 — Validate the closest opportunities
 
-- [ ] **Async task/state composition:** Extend a GUI Exploration experiment beyond the existing `Task` demo to cover cancellation, failure, progress, retries/timeouts where justified, stale-result suppression, and JavaFX-thread delivery. Compare with `Task`, `Service`, `CompletableFuture`, and existing libraries.
-- [ ] **Lifecycle-safe subscriptions:** Prototype a view/controller scope that owns listeners and subscriptions and disposes them deterministically. Test repeated view creation/disposal and leak-sensitive cases.
-- [ ] **JavaFX testing helpers:** Prototype a small test fixture for JavaFX startup/thread rules and async completion. Document headless/display requirements and verify behavior in CI before proposing a reusable module.
+- [ ] **Async task/state composition:** Build and test the existing `05-async-task-lifecycle` experiment using the [prototype validation plan](docs/prototype-validation.md). Its README records baseline findings on cooperative cancellation, FX-thread handlers, and generation tokens; verify failure/cancellation interactions and compare `Task`, `Service`, `CompletableFuture`, and existing libraries for a concrete composition gap.
+- [ ] **Lifecycle-safe subscriptions:** Test and refine the existing `06-controller-lifecycle` `SubscriptionScope` prototype against the [validation scenarios](docs/prototype-validation.md). Cover close ordering/idempotence, registration after close, exception aggregation, thread assumptions, JavaFX listeners/bindings, repeated view disposal, and leak-sensitive cases before considering extraction.
+- [ ] **JavaFX testing helpers:** First establish tests for the current pure-Java prototypes and build the experiment projects. Then evaluate a small fixture for JavaFX startup/thread rules and async completion; document headless/display requirements and verify CI reliability before proposing a reusable module.
 - [ ] For each experiment, capture observations, API alternatives, failure modes, and a go/no-go decision in a linked research brief.
 
 ## P2 — Explore other bounded, reusable gaps
 
-- [ ] **Typed preferences:** Prototype typed keys, defaults, validation, migrations, and atomic file persistence; compare `Preferences`, `Properties`, and existing configuration libraries. Test JavaFX bindings as an optional adapter only.
+- [ ] **Typed preferences:** Build and test the existing `07-typed-preferences` `PreferenceKey`/`TypedPreferences` prototype against the [validation scenarios](docs/prototype-validation.md). Cover codecs, malformed values, defaults, invalid writes, isolated persistence, storage failures, and migration needs; compare `Preferences`, `Properties`, and existing libraries before considering file persistence or JavaFX bindings.
 - [ ] **Forms and validation:** Compare existing validation libraries and Bean Validation; prototype reusable validation rules, async checks, and control-independent error results.
 - [ ] **Accessibility checks:** Define a small, actionable audit for accessible text, focus/keyboard behavior, and contrast; document what can and cannot be tested automatically.
 - [ ] **Large-data adapters:** Benchmark filtering, paging, and incremental updates against JavaFX collections/controls; establish a measurable use case before designing abstractions.
