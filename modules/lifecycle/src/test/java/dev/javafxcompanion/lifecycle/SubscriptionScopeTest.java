@@ -26,6 +26,20 @@ class SubscriptionScopeTest {
         assertEquals(List.of("closed"), closed);
     }
 
+    @Test void rejectsNullResource() {
+        var scope = new SubscriptionScope();
+        assertThrows(NullPointerException.class, () -> scope.own(null));
+    }
+
+    @Test void lateCloseFailureRetainsCause() {
+        var scope = new SubscriptionScope();
+        scope.close();
+        Exception cause = new Exception("late failure");
+        RuntimeException failure = assertThrows(RuntimeException.class,
+                () -> scope.own(() -> { throw cause; }));
+        assertSame(cause, failure.getCause());
+    }
+
     @Test void attemptsAllResourcesAndAggregatesFailures() {
         var scope = new SubscriptionScope();
         var closed = new ArrayList<Integer>();

@@ -127,6 +127,54 @@ Apply the relevant items throughout the project, not just at release:
 - [ ] Accessible, current documentation; API docs and migration/versioning guidance.
 - [ ] Realistic maintenance, security, release, and support plan.
 
+## Code development backlog — current experimental modules
+
+These tasks improve the prototypes for evaluation; they do **not** imply that either module has passed the selection gate or should be released. First run the existing build and record its result. Keep public APIs provisional until the behavior and candidate decision are documented.
+
+### Shared build and repository work
+
+- [ ] Run `mvn test` from a clean checkout with JDK 17+, record tool versions and outcome, and fix any existing failures before adding features.
+- [ ] Add a concise contributor/developer note with build, test, and module-specific commands; ensure the README accurately describes implemented behavior and known limitations.
+- [ ] Add CI for the supported JDK baseline that runs the same clean Maven verification; consider newer supported JDKs after the baseline is reliable.
+- [ ] Configure Maven compiler and test plugins explicitly in the modules (or verify inherited configuration is effective); add a clean/package verification to catch packaging issues.
+- [ ] Decide whether these modules need `module-info.java`; test the decision with real consumer compilation rather than claiming JPMS support by assumption.
+- [ ] Add compiling usage examples for each module and exercise them from tests or a small example project.
+- [ ] Review all public API, naming, exception behavior, null handling, and Javadocs before treating these prototypes as stable.
+
+### Lifecycle module: `modules/lifecycle`
+
+- [ ] Specify the `SubscriptionScope` contract: ownership transfer, reverse-order cleanup, idempotence, close-after-close behavior, late registration, thread safety, and exception aggregation.
+- [ ] Decide and document ordering for resources registered from inside a cleanup callback. Add a test that fixes the chosen behavior, including interaction with resources already pending cleanup.
+- [ ] Add tests for a single failing cleanup, `Error` behavior, and whether exceptions thrown while closing late-registered resources are reported consistently.
+- [x] Add tests for null resources and verify late-registration failures preserve their cause.
+- [ ] Add concurrent tests for `own()` racing with `close()` and multiple simultaneous `close()` calls; verify every accepted resource is closed exactly once and avoid timing-based sleeps.
+- [ ] Decide whether `close()` should catch `Exception` only or also attempt cleanup after an `Error`; document the policy and test it. Avoid swallowing fatal VM errors.
+- [ ] Evaluate whether a returned registration/`Subscription` handle is needed to release one resource early; add it only for a demonstrated use case and define behavior after scope closure.
+- [ ] Evaluate a named callback registration helper or JavaFX-specific listener helpers only after documenting a real ergonomic gap; keep the core JavaFX-free unless evidence supports an adapter.
+- [ ] Add a usage example showing a view/controller owning listeners or subscriptions without retaining the view after disposal.
+- [ ] Review synchronization and callback reentrancy with the stated contract; document that cleanup callbacks run outside the scope lock and identify which thread runs them.
+
+### Preferences module: `modules/preferences`
+
+- [ ] Specify behavior for absent values, malformed persisted values, rejected values, codec failures, backend failures, and default values. Decide whether malformed reads silently fall back, expose diagnostics, or offer a strict read API.
+- [ ] Add tests for codec throwing, invalid defaults, and values rejected after decoding; keep the selected exception/fallback policy explicit.
+- [x] Add tests for null key/value, codec returning null, and validator throwing; reads fall back while write-time validator exceptions propagate.
+- [x] Improve test isolation with unique preference nodes and `finally`-based cleanup; tests do not depend on preexisting user preference contents.
+- [ ] Define key identity and storage naming rules, including whether two keys with the same name but different types/codecs are allowed; document that callers must avoid collisions if that remains the policy.
+- [x] Add boolean, long, and enum codecs with round-trip and malformed-input tests; keep custom codec support and avoid an oversized catalog.
+- [ ] Consider optional-value handling, schema/version migrations, and key renaming only after a concrete migration scenario is documented; do not silently change existing stored data.
+- [ ] Decide whether `put` should flush automatically (currently it does not); document the durability and performance implications, and test explicit `flush()` behavior where practical.
+- [ ] Document `Preferences` storage limits, platform/backend variability, security limitations (not for secrets), and behavior when reads/writes/flush fail.
+- [ ] Add a usage example showing key declaration, validation, fallback behavior, and an explicit persistence/flush point.
+- [ ] Compare this wrapper against direct JDK `Preferences`, `Properties`, and relevant maintained libraries; record what the typed facade materially improves before expanding its API.
+
+### Prototype evaluation and completion criteria
+
+- [ ] For each module, link a research brief and record go/defer/reject; implementation polish alone is not evidence of user demand.
+- [ ] Turn the chosen module's documented contract into a focused acceptance test list; do not add speculative APIs before those tests pass.
+- [ ] Verify artifacts and examples work for a downstream Maven consumer; verify Gradle consumption if it remains a project requirement.
+- [ ] Reassess module names, package names, Maven coordinates, license, and support promises before any publication or compatibility commitment.
+
 ## Current status
 
 - [x] Research-only status and hypothesis caveat are stated in `README.md`.

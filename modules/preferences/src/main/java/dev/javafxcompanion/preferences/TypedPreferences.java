@@ -4,7 +4,11 @@ import java.util.Objects;
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
 
-/** Typed facade over JDK Preferences. Instances do not own or close their node. */
+/**
+ * Typed facade over JDK Preferences. Instances do not own or close their node.
+ * Values are stored as plain strings; this API is not suitable for secrets.
+ * Backend read/write/flush failures follow the JDK Preferences behavior.
+ */
 public final class TypedPreferences {
     private final Preferences node;
 
@@ -12,7 +16,11 @@ public final class TypedPreferences {
         this.node = Objects.requireNonNull(node, "node");
     }
 
-    /** Returns the default when the key is absent, malformed, or fails validation. */
+    /**
+     * Returns the default when the key is absent, decoding returns null, or
+     * decoding/validation throws a {@link RuntimeException} or rejects the value.
+     * This fallback policy intentionally does not expose malformed stored data.
+     */
     public <T> T get(PreferenceKey<T> key) {
         Objects.requireNonNull(key, "key");
         String stored = node.get(key.name(), null);

@@ -31,4 +31,32 @@ public record PreferenceKey<T>(String name, T defaultValue, Codec<T> codec, Pred
             public Integer decode(String stored) { return Integer.valueOf(stored); }
         }, validator);
     }
+
+    public static PreferenceKey<Boolean> booleanKey(String name, boolean fallback) {
+        return new PreferenceKey<>(name, fallback, new Codec<>() {
+            public String encode(Boolean value) { return value.toString(); }
+            public Boolean decode(String stored) {
+                if (!"true".equalsIgnoreCase(stored) && !"false".equalsIgnoreCase(stored)) {
+                    throw new IllegalArgumentException("Not a boolean: " + stored);
+                }
+                return Boolean.valueOf(stored);
+            }
+        }, value -> true);
+    }
+
+    public static PreferenceKey<Long> longKey(String name, long fallback, Predicate<Long> validator) {
+        return new PreferenceKey<>(name, fallback, new Codec<>() {
+            public String encode(Long value) { return value.toString(); }
+            public Long decode(String stored) { return Long.valueOf(stored); }
+        }, validator);
+    }
+
+    public static <E extends Enum<E>> PreferenceKey<E> enumKey(
+            String name, E fallback, Class<E> enumType, Predicate<E> validator) {
+        Objects.requireNonNull(enumType, "enumType");
+        return new PreferenceKey<>(name, fallback, new Codec<>() {
+            public String encode(E value) { return value.name(); }
+            public E decode(String stored) { return Enum.valueOf(enumType, stored); }
+        }, validator);
+    }
 }

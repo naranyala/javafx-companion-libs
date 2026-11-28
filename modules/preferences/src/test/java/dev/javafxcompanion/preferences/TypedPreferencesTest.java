@@ -19,8 +19,11 @@ class TypedPreferencesTest {
     }
 
     @AfterEach void tearDown() throws BackingStoreException {
-        node.removeNode();
-        Preferences.userRoot().flush();
+        try {
+            node.removeNode();
+        } finally {
+            Preferences.userRoot().flush();
+        }
     }
 
     @Test void missingValueReturnsDefault() {
@@ -56,4 +59,56 @@ class TypedPreferencesTest {
         store.put(key, "dark");
         assertEquals("dark", store.get(key));
     }
+
+    @Test void booleanLongAndEnumCodecsRoundTrip() {
+        var enabled = PreferenceKey.booleanKey("enabled", false);
+        var total = PreferenceKey.longKey("total", 0L, value -> value >= 0);
+        var mode = PreferenceKey.enumKey("mode", Mode.SYSTEM, Mode.class, value -> true);
+
+        store.put(enabled, true);
+        store.put(total, Long.MAX_VALUE);
+        store.put(mode, Mode.DARK);
+
+        assertTrue(store.get(enabled));
+        assertEquals(Long.MAX_VALUE, store.get(total));
+        assertEquals(Mode.DARK, store.get(mode));
+    }
+
+    @Test void invalidBooleanAndUnknownEnumUseDefaults() {
+        var enabled = PreferenceKey.booleanKey("enabled", false);
+        var mode = PreferenceKey.enumKey("mode", Mode.SYSTEM, Mode.class, value -> true);
+        node.put("enabled", "yes");
+        node.put("mode", "FUTURE_MODE");
+
+        assertFalse(store.get(enabled));
+        assertEquals(Mode.SYSTEM, store.get(mode));
+    }
+
+    @Test void nullCodecResultFallsBackAndNullArgumentsAreRejected() {
+        var key = new PreferenceKey<>("nullable-codec", "fallback",
+                new PreferenceKey.Codec<String>() {
+                    public String encode(String value) { return value; }
+                    public String decode(String stored) { return null; }
+                }, value -> true);
+        node.put("nullable-codec", "stored");
+
+        assertEquals("fallback", store.get(key));
+        assertThrows(NullPointerException.class, () -> store.get(null));
+        assertThrows(NullPointerException.class, () -> store.put(key, null));
+        assertThrows(NullPointerException.class, () -> store.remove(null));
+    }
+
+    @Test void throwingValidatorFallsBackOnReadAndFailsWrite() {
+        var key = new PreferenceKey<>("checked", "fallback",
+                PreferenceKey.stringKey("unused", "").codec(), value -> {
+                    if ("explode".equals(value)) throw new IllegalStateException("validator failure");
+                    return true;
+                });
+        node.put("checked", "explode");
+
+        assertEquals("fallback", store.get(key));
+        assertThrows(IllegalStateException.class, () -> store.put(key, "explode"));
+    }
+
+    private enum Mode { SYSTEM, LIGHT, DARK }
 }
