@@ -34,13 +34,57 @@ A curated space for researching small, focused Java libraries that make JavaFX a
 | `README.md` | Problem domains, library hypotheses, design principles, JDK interoperability guidance, and relationship to the GUI exploration repo | Main research overview; candidate implementations remain experimental |
 | [`TODOS.md`](TODOS.md) | End-to-end plan for research, selection, implementation, release, and maintenance | Master roadmap; checkboxes track evidence and delivery gates |
 | `pom.xml` | Maven reactor for the experimental library modules | Java 17 target; run `mvn test` when Maven is available |
-| `modules/lifecycle/` | Java-only `SubscriptionScope` cleanup utility and tests | Experimental; lifecycle semantics need further review |
-| `modules/preferences/` | Typed facade over JDK `Preferences` and tests | Experimental; storage/error policy and alternatives need review |
+| `modules/lifecycle/` | Java-only `SubscriptionScope` for owning and closing `AutoCloseable` resources, with tests | Experimental; lifecycle semantics and concurrency contract need further review |
+| `modules/preferences/` | `PreferenceKey<T>` codecs/validators and `TypedPreferences` over JDK `Preferences`, with tests | Experimental; malformed-read policy, storage behavior, and alternatives need further review |
 | [`docs/research-brief-template.md`](docs/research-brief-template.md) | Reusable brief for problem evidence, alternatives, API, modules, risks, and decision | Use for each candidate before implementation |
 | [`docs/comparison-rubric.md`](docs/comparison-rubric.md) | Criteria for comparing JDK/JavaFX and third-party solutions | Use to record sources, checked dates, and unknowns; not a blind scorecard |
 | [`docs/experiment-to-library.md`](docs/experiment-to-library.md) | Handoff from a focused learning experiment to reusable-library research | Experiments live in the linked GUI Exploration repository; library research lives here |
 | [`docs/gui-exploration-analysis.md`](docs/gui-exploration-analysis.md) | Dated scan of the other repository's current experiments, prototypes, gaps, and evidence limits | Snapshot of revision `f41c896`; rescan when that repository changes materially |
 | [`docs/prototype-validation.md`](docs/prototype-validation.md) | Reproducibility gate and scenario-by-scenario validation plans for async, lifecycle, and preferences prototypes | Use before treating prototype observations as research evidence |
+
+## What the code currently offers
+
+The implemented code is deliberately small and JavaFX-independent. It is exploratory prototype code—not a published or production-ready library. The Maven reactor targets Java 17 and currently includes these modules:
+
+### Lifecycle cleanup (`modules/lifecycle`)
+
+`dev.javafxcompanion.lifecycle.SubscriptionScope` owns `AutoCloseable` resources. Calling `close()` marks the scope closed, closes each registration once in reverse registration order, and attempts remaining cleanups if one throws an `Exception`; failures are attached as suppressed exceptions to a `RuntimeException`. A resource registered after closure is closed immediately. Cleanup callbacks run outside the scope lock. `own` returns the same resource for convenient assignment.
+
+```java
+var scope = new SubscriptionScope();
+AutoCloseable subscription = scope.own(registerListener());
+// When the view/controller is disposed:
+scope.close();
+```
+
+The API does not yet provide JavaFX-specific listener helpers, early removal handles, or a defined guarantee that cleanup runs on the JavaFX Application Thread. The exact reentrant/concurrent cleanup contract remains under review.
+
+### Typed preferences (`modules/preferences`)
+
+`dev.javafxcompanion.preferences.PreferenceKey<T>` defines a named preference with a non-null default, codec, and validator. Factories are currently provided for strings, integers, booleans, longs, and enums; callers can supply a custom codec. `TypedPreferences` wraps a caller-supplied `java.util.prefs.Preferences` node and provides `get`, `put`, `remove`, and explicit `flush` operations. Missing, malformed, null-decoded, or validator-rejected stored values return the key default. Invalid values passed to `put` are rejected; backend failures follow JDK behavior. Instances do not own or close the supplied node.
+
+```java
+var theme = PreferenceKey.stringKey("theme", "system");
+var fontSize = PreferenceKey.integerKey("fontSize", 14, size -> size >= 8 && size <= 72);
+var settings = new TypedPreferences(Preferences.userNodeForPackage(MyApp.class));
+
+settings.put(theme, "dark");
+settings.put(fontSize, 16);
+settings.flush(); // Explicit; may perform blocking storage work.
+String currentTheme = settings.get(theme);
+```
+
+Preferences are stored as plain strings and are **not suitable for secrets**. There is no migration system, JavaFX property binding, automatic flush, or diagnostic/strict API for malformed stored values. Current built-in codecs and the read fallback policy are intentionally limited and may change.
+
+### Build and test
+
+With JDK 17+ and Maven installed, run the full reactor tests from the repository root:
+
+```sh
+mvn test
+```
+
+The repository does not currently provide a released artifact or a JavaFX integration module. Check [`TODOS.md`](TODOS.md) for code-development tasks, validation gates, and candidate-selection status before relying on these APIs.
 
 ## Scope and how to use this repository
 
