@@ -44,16 +44,22 @@ public final class SubscriptionScope implements AutoCloseable {
             pending = new ArrayDeque<>(resources);
             resources.clear();
         }
-        RuntimeException failure = null;
+        Throwable failure = null;
         while (!pending.isEmpty()) {
             try {
                 pending.pop().close();
-            } catch (Exception e) {
-                if (failure == null) failure = new RuntimeException("One or more owned resources failed to close");
-                failure.addSuppressed(e);
+            } catch (Exception | Error e) {
+                if (failure == null) {
+                    failure = e instanceof Error ? e
+                            : new RuntimeException("One or more owned resources failed to close");
+                    if (!(e instanceof Error)) failure.addSuppressed(e);
+                } else {
+                    failure.addSuppressed(e);
+                }
             }
         }
-        if (failure != null) throw failure;
+        if (failure instanceof Error error) throw error;
+        if (failure instanceof RuntimeException runtimeException) throw runtimeException;
     }
 
     private static void closeLate(AutoCloseable resource) {

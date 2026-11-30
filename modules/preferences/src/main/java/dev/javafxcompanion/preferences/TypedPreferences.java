@@ -8,6 +8,9 @@ import java.util.prefs.Preferences;
  * Typed facade over JDK Preferences. Instances do not own or close their node.
  * Values are stored as plain strings; this API is not suitable for secrets.
  * Backend read/write/flush failures follow the JDK Preferences behavior.
+ * Keys are identified only by their name in the backing node: using the same
+ * name with incompatible types or codecs causes collisions and is the caller's
+ * responsibility to avoid.
  */
 public final class TypedPreferences {
     private final Preferences node;

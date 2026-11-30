@@ -133,7 +133,7 @@ These tasks improve the prototypes for evaluation; they do **not** imply that ei
 
 ### Shared build and repository work
 
-- [ ] Run `mvn test` from a clean checkout with JDK 17+, record tool versions and outcome, and fix any existing failures before adding features.
+- [x] Run `mvn test` with JDK 17+ compatibility, record tool versions and outcome, and fix existing build failures before adding features (JDK 21.0.13 / Maven 3.9.16; 19 tests pass after correcting child-POM parent paths).
 - [ ] Add a concise contributor/developer note with build, test, and module-specific commands; ensure the README accurately describes implemented behavior and known limitations.
 - [ ] Add CI for the supported JDK baseline that runs the same clean Maven verification; consider newer supported JDKs after the baseline is reliable.
 - [ ] Configure Maven compiler and test plugins explicitly in the modules (or verify inherited configuration is effective); add a clean/package verification to catch packaging issues.
@@ -143,11 +143,11 @@ These tasks improve the prototypes for evaluation; they do **not** imply that ei
 
 ### Lifecycle module: `modules/lifecycle`
 
-- [ ] Specify the `SubscriptionScope` contract: ownership transfer, reverse-order cleanup, idempotence, close-after-close behavior, late registration, thread safety, and exception aggregation.
+- [x] Specify the `SubscriptionScope` contract: ownership transfer, reverse-order cleanup, idempotence, close-after-close behavior, late registration, thread safety, and exception aggregation (see class Javadoc and tests; cleanup executes on the closing thread).
 - [ ] Decide and document ordering for resources registered from inside a cleanup callback. Add a test that fixes the chosen behavior, including interaction with resources already pending cleanup.
-- [ ] Add tests for a single failing cleanup, `Error` behavior, and whether exceptions thrown while closing late-registered resources are reported consistently.
+- [x] Add tests for `Error` behavior and late-registered cleanup failure causes; cleanup continues after `Error`, then rethrows the original `Error`.
 - [x] Add tests for null resources and verify late-registration failures preserve their cause.
-- [ ] Add concurrent tests for `own()` racing with `close()` and multiple simultaneous `close()` calls; verify every accepted resource is closed exactly once and avoid timing-based sleeps.
+- [x] Add concurrent tests for `own()` racing with `close()` and multiple simultaneous `close()` calls; verify every resource is closed exactly once using barrier-started workers, without timing-based sleeps.
 - [ ] Decide whether `close()` should catch `Exception` only or also attempt cleanup after an `Error`; document the policy and test it. Avoid swallowing fatal VM errors.
 - [ ] Evaluate whether a returned registration/`Subscription` handle is needed to release one resource early; add it only for a demonstrated use case and define behavior after scope closure.
 - [ ] Evaluate a named callback registration helper or JavaFX-specific listener helpers only after documenting a real ergonomic gap; keep the core JavaFX-free unless evidence supports an adapter.
@@ -157,10 +157,11 @@ These tasks improve the prototypes for evaluation; they do **not** imply that ei
 ### Preferences module: `modules/preferences`
 
 - [ ] Specify behavior for absent values, malformed persisted values, rejected values, codec failures, backend failures, and default values. Decide whether malformed reads silently fall back, expose diagnostics, or offer a strict read API.
-- [ ] Add tests for codec throwing, invalid defaults, and values rejected after decoding; keep the selected exception/fallback policy explicit.
+- [x] Add tests for codec throwing and invalid defaults; reads fall back on runtime codec/validator failures, while invalid key defaults are rejected at construction.
+- [x] Test decoded values rejected by the validator; reads return the key default (covered by `malformedAndRejectedStoredValuesReturnDefault`).
 - [x] Add tests for null key/value, codec returning null, and validator throwing; reads fall back while write-time validator exceptions propagate.
 - [x] Improve test isolation with unique preference nodes and `finally`-based cleanup; tests do not depend on preexisting user preference contents.
-- [ ] Define key identity and storage naming rules, including whether two keys with the same name but different types/codecs are allowed; document that callers must avoid collisions if that remains the policy.
+- [x] Define key identity/storage naming: the backing node identifies keys by name, so callers must avoid reusing a name with incompatible types or codecs (documented on `TypedPreferences`).
 - [x] Add boolean, long, and enum codecs with round-trip and malformed-input tests; keep custom codec support and avoid an oversized catalog.
 - [ ] Consider optional-value handling, schema/version migrations, and key renaming only after a concrete migration scenario is documented; do not silently change existing stored data.
 - [ ] Decide whether `put` should flush automatically (currently it does not); document the durability and performance implications, and test explicit `flush()` behavior where practical.
@@ -180,6 +181,6 @@ These tasks improve the prototypes for evaluation; they do **not** imply that ei
 - [x] Research-only status and hypothesis caveat are stated in `README.md`.
 - [x] Research brief, comparison rubric, experiment handoff, and prototype validation documents exist.
 - [x] Initial experimental Maven modules exist for lifecycle cleanup and typed preferences (`modules/lifecycle`, `modules/preferences`); this was an exploratory implementation, not evidence that either passed the selection gate.
-- [ ] Install/use a JDK 17+ and Maven, run `mvn test`, and fix all build/test issues before expanding implementation.
+- [x] Use JDK 21.0.13 and Maven 3.9.16, run `mvn test`, and fix build/test issues (19 tests pass; Java 17 release target).
 - [ ] Complete Phase 1 comparison and decision work for these candidates; explicitly decide whether to retain, revise, or remove each module.
 - [ ] No production library has been selected or declared ready for release.

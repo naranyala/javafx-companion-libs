@@ -98,6 +98,21 @@ class TypedPreferencesTest {
         assertThrows(NullPointerException.class, () -> store.remove(null));
     }
 
+    @Test void codecFailureFallsBackToDefaultAndInvalidDefaultsAreRejected() {
+        var key = new PreferenceKey<>("broken-codec", "fallback",
+                new PreferenceKey.Codec<String>() {
+                    public String encode(String value) { return value; }
+                    public String decode(String stored) { throw new IllegalStateException("bad data"); }
+                }, value -> true);
+        node.put("broken-codec", "stored");
+        assertEquals("fallback", store.get(key));
+        assertThrows(IllegalArgumentException.class, () ->
+                new PreferenceKey<>("invalid-default", -1, new PreferenceKey.Codec<Integer>() {
+                    public String encode(Integer value) { return value.toString(); }
+                    public Integer decode(String stored) { return Integer.valueOf(stored); }
+                }, value -> value >= 0));
+    }
+
     @Test void throwingValidatorFallsBackOnReadAndFailsWrite() {
         var key = new PreferenceKey<>("checked", "fallback",
                 PreferenceKey.stringKey("unused", "").codec(), value -> {
