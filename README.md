@@ -26,6 +26,7 @@ A curated space for researching small, focused Java libraries that make JavaFX a
 - [Connection to JavaFX GUI Exploration](#connection-to-java-javafx-gui-exploration)
 - [Status and roadmap](#status-and-roadmap)
 - [Supporting documents](#supporting-documents)
+- [Library taxonomy](docs/library-taxonomy.md)
 
 ## Repository map
 
@@ -33,6 +34,8 @@ A curated space for researching small, focused Java libraries that make JavaFX a
 |---|---|---|
 | `README.md` | Problem domains, library hypotheses, design principles, JDK interoperability guidance, and relationship to the GUI exploration repo | Main research overview; candidate implementations remain experimental |
 | [`TODOS.md`](TODOS.md) | End-to-end plan for research, selection, implementation, release, and maintenance | Master roadmap; checkboxes track evidence and delivery gates |
+| [`docs/library-taxonomy.md`](docs/library-taxonomy.md) | Division of Java-only utilities, JavaFX adapters, GUI components, and platform integrations, with candidate ideas | Use to classify candidates; not a commitment to implement every category |
+| [`examples/`](examples/) | Copyable JavaFX utilities and a plain-Java atomic file helper | Standalone examples, not a published or build-verified library; see [`examples/README.md`](examples/README.md) |
 | `pom.xml` | Maven reactor for the experimental library modules | Java 17 target; run `mvn test` when Maven is available |
 | `modules/lifecycle/` | Java-only `SubscriptionScope` for owning and closing `AutoCloseable` resources, with tests | Experimental; lifecycle semantics and concurrency contract need further review |
 | `modules/preferences/` | `PreferenceKey<T>` codecs/validators and `TypedPreferences` over JDK `Preferences`, with tests | Experimental; malformed-read policy, storage behavior, and alternatives need further review |
@@ -44,7 +47,7 @@ A curated space for researching small, focused Java libraries that make JavaFX a
 
 ## What the code currently offers
 
-The implemented code is deliberately small and JavaFX-independent. It is exploratory prototype code—not a published or production-ready library. The Maven reactor targets Java 17 and currently includes these modules:
+The Maven modules below contain JavaFX-independent prototype utilities. The separate [`examples/`](examples/) directory contains copyable JavaFX GUI utilities and a plain-Java file helper; these examples are not Maven modules or a released library. All current code is experimental and has not been fully build-verified.
 
 ### Lifecycle cleanup (`modules/lifecycle`)
 
@@ -75,6 +78,21 @@ String currentTheme = settings.get(theme);
 ```
 
 Preferences are stored as plain strings and are **not suitable for secrets**. There is no migration system, JavaFX property binding, automatic flush, or diagnostic/strict API for malformed stored values. Current built-in codecs and the read fallback policy are intentionally limited and may change.
+
+### Copyable GUI and JDK examples (`examples/`)
+
+These standalone examples use JavaFX 17+ where applicable; each Java source currently declares `package example;`. Change the package to match your application. See [`examples/README.md`](examples/README.md) for usage and limitations.
+
+| Example | What it does |
+|---|---|
+| [`NotificationCenter.java`](examples/NotificationCenter.java) | In-app notifications with severity, timeout, hover pause, and dismissal |
+| [`BusyOverlay.java`](examples/BusyOverlay.java) | Blocking progress overlay around existing content |
+| [`EmptyStatePane.java`](examples/EmptyStatePane.java) | Empty/no-results view with optional caller action |
+| [`ActionRegistry.java`](examples/ActionRegistry.java) | Shares an action and enabled state across menu items and buttons |
+| [`WindowStateStore.java`](examples/WindowStateStore.java) | Persists/restores stage bounds and maximized state using JDK `Preferences` |
+| [`AtomicFiles.java`](examples/AtomicFiles.java) | Plain-Java temporary-file replacement with atomic-move fallback |
+
+JavaFX examples must be used on the JavaFX Application Thread. `AtomicFiles` is Java-only and does not promise power-loss durability or metadata preservation. These examples have not been compile-checked in the current environment and should be reviewed/tested before production use.
 
 ### Build and test
 
@@ -302,4 +320,6 @@ Before selecting a project, confirm demand, existing alternatives, compatibility
 - [Experiment-to-library workflow](docs/experiment-to-library.md)
 - [Latest GUI Exploration repository analysis](docs/gui-exploration-analysis.md)
 - [Prototype validation plan](docs/prototype-validation.md)
+- [Library taxonomy and candidate map](docs/library-taxonomy.md)
+- [Copyable JavaFX/JDK examples](examples/README.md)
 - [JavaFX GUI Exploration](https://github.com/naranyala/java-javafx-gui-exploration) — learning experiments and GUI-specific prototypes
